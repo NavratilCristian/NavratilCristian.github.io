@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control de muestras – Reactores</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6feb"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mu:#667085;--bd:#d9dde5;--ac:#1f6feb;--acx:#fff;--mz:#b45309;--ok:#15803d;--bad:#b91c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b2029;--tx:#e6e9ef;--mu:#98a1b3;--bd:#2d3442;--ac:#5b9dff;--acx:#0b1220;--mz:#f0a34a;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1b2029;--tx:#e6e9ef;--mu:#98a1b3;--bd:#2d3442;--ac:#5b9dff;--acx:#0b1220;--mz:#f0a34a;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:14px}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mu);font-size:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{padding:8px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.tab.lab{border-style:dashed}
+.gear{margin-left:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 8px}
+button{cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.d{color:var(--bad)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:16px}
+section h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+section.mz h2{color:var(--mz)}
+.cnt{color:var(--mu);font-weight:400;font-size:12px}
+form{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:11px;color:var(--mu);gap:2px}
+label input,label select{width:100%}
+.wide{grid-column:span 2}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap;font-size:13px}
+td.o{white-space:normal;min-width:180px}
+th{color:var(--mu);font-size:11px;text-transform:uppercase}
+td input{width:110px}
+.em{color:var(--mu);padding:14px 0}
+.ok{color:var(--ok);font-weight:600}.re{color:var(--mz);font-weight:600}
+.dim td:not(:last-child){opacity:.4}
+.res{font-size:20px;font-weight:700;color:var(--ac)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.note{color:var(--mu);font-size:12px;margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 12px 20px;overflow:auto;z-index:20}
+.ov.on{display:flex}
+.md{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;max-width:680px;width:100%}
+.md h3{font-size:13px;margin:14px 0 6px;text-transform:uppercase;color:var(--mu)}
+.chk{display:flex;align-items:center;gap:8px;padding:3px 0}
+input[type=checkbox]{width:auto!important;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{flex-direction:row;align-items:center;gap:5px;font-size:12px;color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:3px 10px;cursor:pointer}
+.cc{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:10px}
+.it{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:10px}
+.ih{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fin{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+.sub2{font-size:12px;color:var(--mu);margin:10px 0 4px;text-transform:uppercase}
+.bd2{color:var(--bad);font-weight:600}</style></head><body><main>
+<h1>Control histórico de muestras</h1>
+<div class="sub">Planta de resinas sintéticas · <span id="st">Cargando…</span></div>
+<div class="tabs" id="tabs"></div>
+<div class="bar" id="bar">
+  <input id="q" placeholder="Buscar por lote o producto…" style="min-width:220px">
+  <button id="csv">Exportar CSV</button>
+</div>
+<div id="v"></div>
+</main>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<script>
+var B=["rea","mez"],B3=["rea","mez","lab"];
+var OPT=[["kg","Cantidad de lote (kg)","number",B],["tproc","Tiempo proceso (h)","number",["rea"]],["temp","Temp. (°C)","number",["rea"]],["soli","Sólidos inicial (%)","number",["mez"]],["solvd","Solvente de dilución (kg)","number",["rea"]],["solv","Solvente de ajuste (kg)","number",["mez"]],["sol","Sólidos (%)","number",B3],["visc","Viscosidad","number",B3],["vmet","Unidad / método","text",B3],["acid","Índice de acidez","number",B3],["nco","% NCO","number",B3],["agua","% Agua","number",B3],["ohv","Índice de hidroxilo","number",B3],["color","Color","text",B3]];
+var TIT={rea:"Muestras del reactor",mez:"Mezcladora · ajuste final",lab:"Registro de variables"};
+var EST=["Pendiente","Aprobado","Reajustar"];
+var DEF={n:4,names:[],off:[],rv:{},custom:[],prods:[],nomz:{},factor:5.61,ts:0,specs:[]};
+var cfgD=null,cfg=norm({}),R=1,LP="",D={e:[],t:[]},refs={e:null,t:null},edit={},open={},cdoc=null,dcb=null;
+var LK={e:"ctrl_reactores_v1",t:"ctrl_term_v1"},CK="ctrl_cfg_v1";
+var lab={off:[false,false,false],vals:{},avg:null,res:null};
+try{var _l=JSON.parse(localStorage.getItem("ctrl_lab_v1"));if(_l){lab.vals=_l.vals||{};lab.off=_l.off||lab.off}}catch(e){}
+function saveLab(){try{localStorage.setItem("ctrl_lab_v1",JSON.stringify({vals:lab.vals,off:lab.off}))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function norm(c){var o=Object.assign(JSON.parse(JSON.stringify(DEF)),c?JSON.parse(JSON.stringify(c)):{});var nn=Array.isArray(o.names)?o.names:[];o.names=Array.from({length:12},function(_,i){return nn[i]||""});["off","custom","prods","specs"].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[]});if(!o.rv||typeof o.rv!=="object")o.rv={};if(!o.nomz||typeof o.nomz!=="object")o.nomz={};o.n=Math.min(12,Math.max(1,parseInt(o.n)||4));if(typeof o.factor!=="number")o.factor=DEF.factor;return o}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nm(i){return cfg.names[i-1]||("Reactor "+i)}
+function nowLocal(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function offOf(id,c){c=c||cfg;var x=c.rv[id];if(Array.isArray(x))return x;id=String(id);if(id.slice(-2)==="|m")return offOf(id.slice(0,-2),c);return c.off}
+function cols(s,id,all){
+  var off=all?[]:offOf(s==="mez"?id+"|m":id),a=[["fecha","Fecha y hora","datetime-local"]];
+  if(s!=="mez")a.push(["lote","Lote","text"]);
+  if(s==="rea")a.push(["producto","Producto","text"]);
+  if(s==="mez")a.push(["_n","Ajuste N°","text"]);
+  OPT.forEach(function(o){if(o[3].indexOf(s)>-1&&off.indexOf(o[0])<0){if(s==="mez"&&o[0]==="sol")a.push(["_ps","Sólidos anterior (%)","text"]);if(s==="mez"&&o[0]==="visc")a.push(["_pv","Viscosidad anterior","text"]);a.push(o);if(s==="mez"&&o[0]==="solv")a.push(["_acc","Solvente de ajuste acum. (kg)","text"])}});
+  cfg.custom.forEach(function(c){if(off.indexOf(c.k)<0)a.push([c.k,c.l,"text"])});
+  if(s==="mez")a.push(["est","Estado","sel"]);
+  a.push(["op","Operador","text"],["obs","Observaciones","area"]);return a;
+}
+function colsUsed(s,id,rows){var act=cols(s,id).map(function(c){return c[0]});return cols(s,id,true).filter(function(c){return act.indexOf(c[0])>-1||rows.some(function(r){return r[c[0]]!=null&&r[c[0]]!==""})})}
+function loadLocal(){["e","t"].forEach(function(k){try{D[k]=JSON.parse(localStorage.getItem(LK[k])||"[]")}catch(e){D[k]=[]}});try{var c=JSON.parse(localStorage.getItem(CK));if(c)cfg=norm(c)}catch(e){}}
+function saveL(k){try{localStorage.setItem(LK[k],JSON.stringify(D[k]))}catch(e){}}
+function status(t){$("st").textContent=t}
+function fail(){status("No se pudo guardar en la base compartida");return false}
+function saveCfg(){
+  cfg.ts=Date.now();try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}
+  if(cdoc)cdoc.set(cfg).catch(fail);
+  if(typeof R==="number"&&R>cfg.n)R=1;render();
+}
+function put(k,o){
+  if(refs[k])return refs[k].doc(o.id).set(o).then(function(){return true},fail);
+  var i=D[k].findIndex(function(x){return x.id===o.id});if(i>-1)D[k][i]=o;else D[k].push(o);saveL(k);render();return Promise.resolve(true);
+}
+function del(k,id){
+  if(refs[k])return refs[k].doc(id).delete().catch(fail);
+  D[k]=D[k].filter(function(x){return x.id!==id});saveL(k);render();
+}
+/* ---------- diálogo ---------- */
+function dlg(t,body,ok,cb){dcb=cb;$("md").innerHTML='<h2 style="margin:0 0 8px;font-size:16px">'+esc(t)+'</h2>'+body+'<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button data-close="1">'+(ok?'Cancelar':'Cerrar')+'</button>'+(ok?'<button class="p" data-ok="1">'+esc(ok)+'</button>':'')+'</div>';$("ov").classList.add("on")}
+function closeD(){$("ov").classList.remove("on")}
+/* ---------- tablas y formularios ---------- */
+function tabs(){
+  var h="";for(var i=1;i<=cfg.n;i++)h+='<button class="tab'+(i===R?' on':'')+'" data-r="'+i+'">'+esc(nm(i))+'</button>';
+  h+='<button class="tab lab'+(R==="lab"?' on':'')+'" data-r="lab">Laboratorio</button><button class="tab lab'+(R==="hist"?' on':'')+'" data-r="hist">Historial</button><button class="gear" data-cfg="1">⚙ Configuración</button>';
+  $("tabs").innerHTML=h;
+}
+function formHtml(s,key){
+  var e=edit[s]||null,h='<form data-s="'+s+'">',lastE=(!e&&typeof key==="number")?D.e.filter(function(x){return x.r===key&&x.lote}).sort(byF)[0]:null;
+  cols(s,key).forEach(function(c){
+    var k=c[0];if(k[0]==="_")return;var v=e?e[k]:(k==="fecha"?nowLocal():(k==="est"?"Pendiente":((lastE&&(k==="lote"||k==="producto"))?lastE[k]:"")));if(v==null)v="";
+    if(c[2]==="area")h+='<label class="wide">'+esc(c[1])+'<input name="'+k+'" value="'+esc(v)+'"></label>';
+    else if(c[2]==="sel")h+='<label>'+c[1]+'<select name="'+k+'">'+EST.map(function(o){return'<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join("")+'</select></label>';
+    else h+='<label>'+esc(c[1])+'<input name="'+k+'" type="'+c[2]+'"'+(c[2]==="number"?' step="any" inputmode="decimal"':'')+' value="'+esc(v)+'"></label>';
+  });
+  return h+'<div style="display:flex;gap:6px"><button class="p" type="submit">'+(e?'Actualizar':'Guardar')+'</button>'+(e?'<button type="button" data-cancel="'+s+'">Cancelar</button>':'')+'</div></form>';
+}
+function tg(cl,rows,act){
+  if(!rows.length)return '<div class="em">Sin registros todavía.</div>';
+  var h='<div class="sc"><table><thead><tr>';
+  cl.forEach(function(c){h+='<th>'+esc(c[1])+'</th>'});
+  h+=(act?'<th></th>':'')+'</tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr>';
+    cl.forEach(function(c){
+      var k=c[0],v=r[k];if(k==="fecha"&&v)v=v.replace("T"," ");
+      if(k==="est")h+='<td class="'+(v==="Aprobado"?"ok":v==="Reajustar"?"re":"")+'">'+esc(v)+'</td>';
+      else{var sc=chk(k,v,spec(pname(r)));h+='<td class="'+(k==="obs"?"o ":"")+(sc==="bad"?"bd2":sc==="ok"?"ok":"")+'">'+esc(v)+'</td>'}
+    });
+    if(act)h+='<td><button data-ed="'+esc(r.id)+'">Editar</button> <button class="d" data-del="'+esc(r.id)+'">Borrar</button></td>';
+    h+='</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function spec(n){n=(n||"").trim().toLowerCase();return n&&cfg.specs.find(function(p){return (p.n||"").trim().toLowerCase()===n})||null}
+var SK={sol:["solmin","solmax"],visc:["vismin","vismax"],acid:["acmin","acmax"]};
+function chk(k,v,sp){if(!sp||!SK[k]||v===""||v==null)return "";var x=parseFloat(v);if(isNaN(x))return "";var a=parseFloat(sp[SK[k][0]]),b=parseFloat(sp[SK[k][1]]);if(isNaN(a)&&isNaN(b))return "";return ((!isNaN(a)&&x<a)||(!isNaN(b)&&x>b))?"bad":"ok"}
+function lastProd(key){return (D.e.filter(function(x){return x.r===key&&x.s==="rea"&&x.producto}).sort(byF)[0]||{}).producto||""}
+function pname(r){return r.producto||r._pn||((cfg.prods.find(function(p){return p.id===r.r})||{}).n)||""}
+function calcHtml(key){
+  var rs=D.e.filter(function(x){return x.r===key&&x.s==="rea"&&x.kg}).sort(byF)[0],acc=0,sp=spec(lastProd(key)),obj="";
+  D.e.forEach(function(x){if(x.r===key&&x.s==="mez")acc+=parseFloat(x.solv)||0});
+  var ls=D.e.filter(function(x){return x.r===key&&(x.s==="rea"||x.s==="mez")&&x.sol}).sort(byF)[0];
+  if(sp&&sp.solmin!==""&&sp.solmax!==""&&sp.solmin!=null&&sp.solmax!=null)obj=(parseFloat(sp.solmin)+parseFloat(sp.solmax))/2;
+  var kg=rs?Math.round((parseFloat(rs.kg)+acc)*100)/100:"";
+  return '<div class="fin"><b>Calculadora de solvente</b> <span class="note">Solvente = Lote × (Sólidos actuales ÷ Sólidos objetivo − 1). Lote = cantidad cargada + solvente ya agregado.</span><div class="row"><label>Lote actual (kg)<input data-c type="number" step="any" id="ck" value="'+esc(kg)+'"></label><label>Sólidos actuales (%)<input data-c type="number" step="any" id="cs" value="'+esc(ls?ls.sol:"")+'"></label><label>Sólidos objetivo (%)<input data-c type="number" step="any" id="co" value="'+esc(obj)+'"></label><div>Solvente a agregar<div class="res" id="cr">—</div></div><button type="button" data-usec="1">Usar en el ajuste</button></div></div>';
+}
+function calcC(){var k=parseFloat($("ck").value),a=parseFloat($("cs").value),o=parseFloat($("co").value),r=(k>0&&a>0&&o>0)?k*(a/o-1):null;$("cr").textContent=r==null?"—":(r>0?r.toFixed(1)+" kg":"Ya está en o bajo el objetivo");$("cr").dataset.v=(r!=null&&r>0)?r.toFixed(1):""}
+function dl(name,mime,txt){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function byF(a,b){return (b.fecha||"")<(a.fecha||"")?-1:1}
+function lastVal(key,k){var r=D.e.filter(function(x){return x.r===key&&x.s==="rea"&&x[k]!=null&&x[k]!==""}).sort(byF)[0];return r?r[k]:""}
+function mzCalc(rows,key){var acc=0,pv=lastVal(key,"visc"),ps=lastVal(key,"sol"),pn=lastProd(key);return rows.slice().sort(function(a,b){return (a.fecha||"")<(b.fecha||"")?-1:1}).map(function(x,i){var o=Object.assign({},x);acc+=parseFloat(x.solv)||0;o._n=i+1;o._pn=pn;o._acc=acc?String(Math.round(acc*100)/100):"";o._pv=pv;o._ps=ps;if(x.visc)pv=x.visc;if(x.sol)ps=x.sol;return o})}
+function rowsFor(s,key,filt){
+  var q=filt?$("q").value.trim().toLowerCase():"",all=D.e.filter(function(x){return x.r===key&&x.s===s});
+  if(s==="mez")all=mzCalc(all,key);
+  return all.filter(function(x){return s==="mez"||!q||((x.lote||"")+" "+(x.producto||"")).toLowerCase().indexOf(q)>-1}).sort(function(a,b){var r=(a.fecha||"")<(b.fecha||"")?-1:1;return s==="mez"?r:-r});
+}
+function mzFinal(key){
+  var all=mzCalc(D.e.filter(function(x){return x.s==="mez"&&x.r===key}),key);if(!all.length)return "";
+  var l=all[all.length-1],skip=["fecha","lote","producto","_n","_acc","_pv","_ps","solv","soli","op","obs"],p=[];
+  cols("mez",key).forEach(function(c){if(skip.indexOf(c[0])<0&&l[c[0]]!=null&&l[c[0]]!=="")p.push(esc(c[1])+': <b>'+esc(l[c[0]])+'</b>')});
+  return '<div class="fin"><b>Datos finales (ajuste N° '+l._n+')</b> · Solvente de ajuste total: <b>'+esc(l._acc||0)+' kg</b>'+(p.length?' · '+p.join(' · '):'')+'</div>';
+}
+function section(s,key,filt){
+  var rows=rowsFor(s,key,filt),num=typeof key==="number",
+  tg2=(s==="mez"&&num)?'<label class="chip"><input type="checkbox" data-mz="1"'+(cfg.nomz[key]?'':' checked')+'> Usa mezcladora</label>':'';
+  if(s==="mez"&&num&&cfg.nomz[key])return '<section class="mz"><h2>'+TIT.mez+' '+tg2+'</h2><div class="note">Mezcladora desactivada para este reactor.</div></section>';
+  return '<section class="'+s+'"><h2>'+TIT[s]+' <span class="cnt">'+rows.length+(s==="mez"?' ajustes':' registros')+'</span>'+tg2+'</h2>'+(s==="mez"?mzFinal(key):'')+(s==="mez"?calcHtml(key):"")+formHtml(s,key)+tg(cols(s,key),rows,true)+'</section>';
+}
+function render(){
+  tabs();$("bar").style.display=typeof R==="number"?"":"none";
+  if(R==="lab")return labView();
+  if(R==="hist")return histView();
+  $("v").innerHTML=section("rea",R,1)+section("mez",R,1)+'<section><div class="row" style="margin:0"><button class="p" data-fin="1">Producto terminado</button><span class="note">Guarda todo el historial de '+esc(nm(R))+' en la solapa Historial y deja el reactor en blanco para una nueva resina.</span></div></section>';if($("ck"))calcC();
+}
+/* ---------- laboratorio ---------- */
+function labView(){
+  var pid=LP;if(pid&&!cfg.prods.some(function(p){return p.id===pid}))LP=pid="";
+  var h='<div class="tabs"><button class="tab'+(!pid?' on':'')+'" data-lp="">General</button>'+cfg.prods.map(function(p){return '<button class="tab'+(p.id===pid?' on':'')+'" data-lp="'+esc(p.id)+'">'+esc(p.n)+'</button>'}).join("")+'<button data-newp="1">+ Nuevo producto</button></div>';
+  h+='<section><h2>Sólidos de la muestra (por triplicado)</h2><div class="sc"><table style="min-width:680px"><thead><tr><th>Muestra</th><th>Tara (g)</th><th>Bruto (g)</th><th>Neta (g)</th><th>Final (g)</th><th>% Sólido</th><th></th></tr></thead><tbody>';
+  for(var i=0;i<3;i++){
+    h+='<tr id="lr'+i+'"><td>M'+(i+1)+'</td>'+["t","b"].map(function(k){return '<td><input data-l type="number" step="any" id="'+k+i+'" value="'+esc(lab.vals[pid+"|"+k+i]||"")+'"></td>'}).join("")
+     +'<td id="n'+i+'">—</td><td><input data-l type="number" step="any" id="f'+i+'" value="'+esc(lab.vals[pid+"|f"+i]||"")+'"></td><td id="p'+i+'"><b>—</b></td><td><button data-an="'+i+'"></button></td></tr>';
+  }
+  h+='</tbody></table></div><div class="note">Tara = cápsula vacía · Bruto = cápsula + muestra húmeda · Neta = Bruto − Tara · Final = cápsula + muestra seca. % Sólido = (Final − Tara) / Neta × 100.</div>'
+   +'<div class="row"><button data-lclr="1">Limpiar valores</button><div>Sólido promedio</div><div class="res" id="sol">—</div></div></section>'
+   +'<section><h2>Índice de acidez</h2><div class="row"><label>Volumen utilizado (mL)<input data-l type="number" step="any" id="vol" value="'+esc(lab.vals[pid+"|vol"]||"")+'"></label>'
+   +'<label>Peso de la muestra (g)<input data-l type="number" step="any" id="peso" value="'+esc(lab.vals[pid+"|peso"]||"")+'"></label>'
+   +'<label>Factor (editable)<input data-l type="number" step="any" id="fac" value="'+cfg.factor+'"></label>'
+   +'<div>Sólido usado<div id="solu" style="font-weight:600">—</div></div>'
+   +'<div>Índice de acidez<div class="res" id="acid">—</div></div></div>'
+   +'<div class="note">Índice de acidez = (Volumen × Factor) / (Peso de la muestra × Sólido), con el sólido como fracción (% / 100).</div></section>';
+  if(pid){
+    var p=cfg.prods.find(function(x){return x.id===pid});
+    h+=section("lab",pid,0).replace('<h2>'+TIT.lab,'<h2>'+esc(p.n)+' · '+TIT.lab)
+      +'<section><div class="row" style="margin:0"><button data-use="1">Usar sólido y acidez calculados en el registro</button><button class="d" data-delp="1">Eliminar este producto</button></div></section>';
+  }
+  $("v").innerHTML=h;calcLab();
+}
+function g(id){var v=parseFloat(lab.vals[LP+"|"+id]);return isNaN(v)?null:v}
+function calcLab(){
+  var ps=[];
+  for(var i=0;i<3;i++){
+    var t=g("t"+i),b=g("b"+i),f=g("f"+i),n=(t!=null&&b!=null)?b-t:null,p=(n>0&&f!=null&&f>=t)?(f-t)/n*100:null;
+    $("n"+i).textContent=n!=null?n.toFixed(4):"—";
+    $("p"+i).innerHTML="<b>"+(p!=null?p.toFixed(2)+" %":"—")+"</b>";
+    $("lr"+i).className=lab.off[i]?"dim":"";
+    document.querySelector('[data-an="'+i+'"]').textContent=lab.off[i]?"Restaurar":"Anular";
+    if(p!=null&&!lab.off[i])ps.push(p);
+  }
+  var avg=ps.length?ps.reduce(function(a,c){return a+c},0)/ps.length:null;
+  $("sol").textContent=avg!=null?avg.toFixed(2)+" %  ("+ps.length+" de 3 muestras)":"—";
+  $("solu").textContent=avg!=null?avg.toFixed(2)+" %":"—";
+  var V=g("vol"),P=g("peso"),r=(avg>0&&V!=null&&P>0)?V*cfg.factor/(P*avg/100):null;
+  $("acid").textContent=r!=null?r.toFixed(2):"—";lab.avg=avg;lab.res=r;
+}
+/* ---------- historial ---------- */
+function histView(){$("v").innerHTML='<section><h2>Historial de productos terminados <span class="cnt" id="hc"></span></h2><input id="hq" placeholder="Buscar por resina, lote, reactor u observación…" style="width:100%;max-width:440px"><div id="hl"></div></section>';histList()}
+function histList(){
+  var q=($("hq")||{value:""}).value.trim().toLowerCase();
+  var L=D.t.filter(function(t){return !q||(t.nombre+" "+t.lote+" "+t.reactor+" "+JSON.stringify(t.entries)).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return a.cierre<b.cierre?1:-1});
+  $("hc").textContent=L.length+" de "+D.t.length;
+  $("hl").innerHTML=L.length?L.map(function(t){
+    var h='<div class="it"><div class="ih"><div><b>'+esc(t.nombre)+'</b> · '+esc(t.reactor)+(t.lote?' · Lote '+esc(t.lote):'')+' · '+esc((t.cierre||"").slice(0,10))+' <span class="cnt">'+t.entries.length+' registros</span></div><div><button data-open="'+esc(t.id)+'">'+(open[t.id]?'Ocultar':'Ver datos')+'</button> <button data-tcsv="'+esc(t.id)+'">CSV</button> <button class="d" data-tdel="'+esc(t.id)+'">Borrar</button></div></div>';
+    if(open[t.id])B.forEach(function(s){var rows=t.entries.filter(function(x){return x.s===s}).sort(function(a,b){return (a.fecha||"")<(b.fecha||"")?-1:1});h+='<div class="sub2">'+TIT[s]+'</div>'+tg(t.cols[s]||[],rows,false)});
+    return h+'</div>';
+  }).join(""):'<div class="em">No hay productos terminados que coincidan.</div>';
+}
+function finish(){
+  var rows=D.e.filter(function(x){return x.r===R&&B.indexOf(x.s)>-1});
+  if(!rows.length){dlg("Producto terminado","<p>Este reactor no tiene registros para guardar.</p>");return}
+  var last=rows.filter(function(x){return x.lote||x.producto}).sort(byF)[0]||{},rid=R,rname=nm(R);
+  dlg("Producto terminado",'<p class="note">Se guardan los '+rows.length+' registros de '+esc(rname)+' en el Historial y el reactor queda en blanco.</p><label>Nombre de la resina<input name="nombre" value="'+esc(last.producto||"")+'"></label><label style="margin-top:8px">Lote final<input name="lote" value="'+esc(last.lote||"")+'"></label>',"Guardar y reiniciar",function(v){
+    if(!v.nombre.trim())return false;
+    var t={id:"t"+uid(),nombre:v.nombre.trim(),lote:v.lote.trim(),reactor:rname,rid:rid,cierre:new Date().toISOString(),cols:{},entries:rows.filter(function(x){return x.s!=="mez"}).concat(mzCalc(rows.filter(function(x){return x.s==="mez"}),rid)).map(function(x){return Object.assign({},x)})};
+    B.forEach(function(s){t.cols[s]=colsUsed(s,rid,t.entries.filter(function(x){return x.s===s}))});
+    put("t",t).then(function(ok){if(ok)rows.forEach(function(x){del("e",x.id)});else status("No se guardó el historial; el reactor no se reinició")});
+  });
+}
+/* ---------- configuración ---------- */
+function chips(id,list){return '<div class="chips">'+list.map(function(o){return '<label class="chip"><input type="checkbox" data-v="'+o[0]+'" data-o="'+esc(id)+'"'+(offOf(id,cfgD).indexOf(o[0])<0?' checked':'')+'>'+esc(o[1])+'</label>'}).join("")+'</div>'}
+function cfgHtml(){
+  var cu=cfgD.custom.map(function(c){return [c.k,c.l]}),h='<h2 style="margin:0 0 8px;font-size:16px">Configuración</h2><h3 style="font-size:12px;color:var(--mu);margin:8px 0 4px;text-transform:uppercase">Cantidad de reactores</h3><input type="number" min="1" max="12" value="'+cfgD.n+'" data-cn="1" style="width:80px">'
+   +'<h3 style="font-size:12px;color:var(--mu);margin:14px 0 4px;text-transform:uppercase">Nombre y variables de cada reactor</h3>';
+  var ro=OPT.filter(function(o){return o[3].indexOf("rea")>-1}).map(function(o){return [o[0],o[1]]}).concat(cu),mo=OPT.filter(function(o){return o[3].indexOf("mez")>-1}).map(function(o){return [o[0],o[1]]}).concat(cu);
+  for(var i=1;i<=cfgD.n;i++)h+='<div class="cc"><input data-nm="'+i+'" placeholder="Reactor '+i+'" value="'+esc(cfgD.names[i-1]||"")+'" style="font-weight:600;width:100%"><div class="sub2">Variables · muestras del reactor</div>'+chips(i,ro)+'<div class="sub2" style="display:flex;gap:10px;align-items:center">Variables · mezcladora <label class="chip" style="text-transform:none"><input type="checkbox" data-mzc="'+i+'"'+(cfgD.nomz[i]?'':' checked')+'> Usa mezcladora</label></div>'+chips(i+"|m",mo)+'</div>';
+  h+='<h3 style="font-size:12px;color:var(--mu);margin:14px 0 4px;text-transform:uppercase">Especificaciones por producto</h3>'+cfgD.specs.map(function(p,i){return '<div class="cc"><div style="display:flex;gap:6px"><input data-sn="'+i+'" placeholder="Nombre del producto (igual al del reactor)" value="'+esc(p.n)+'" style="flex:1;font-weight:600"><button class="d" data-rms="'+i+'">×</button></div><div class="row" style="margin:6px 0 0">'+[["sol","Sólidos %"],["vis","Viscosidad"],["ac","Acidez"]].map(function(q){return '<div>'+q[1]+'<div style="display:flex;gap:4px"><input data-sp="'+i+'|'+q[0]+'min" type="number" step="any" placeholder="mín" value="'+esc(p[q[0]+"min"])+'" style="width:80px"><input data-sp="'+i+'|'+q[0]+'max" type="number" step="any" placeholder="máx" value="'+esc(p[q[0]+"max"])+'" style="width:80px"></div></div>'}).join("")+'</div></div>'}).join("")+'<button data-adds="1" style="margin-top:6px">+ Agregar especificación</button>';
+  if(cfgD.prods.length){h+='<h3 style="font-size:12px;color:var(--mu);margin:14px 0 4px;text-transform:uppercase">Productos de laboratorio</h3>';
+    cfgD.prods.forEach(function(p){h+='<div class="cc"><input data-pn="'+esc(p.id)+'" value="'+esc(p.n)+'" style="font-weight:600;width:100%">'+chips(p.id,OPT.filter(function(o){return o[3].indexOf("lab")>-1}).map(function(o){return [o[0],o[1]]}).concat(cu))+'</div>'})}
+  h+='<h3 style="font-size:12px;color:var(--mu);margin:14px 0 4px;text-transform:uppercase">Variables propias (disponibles para todos)</h3><div class="chips">'+cfgD.custom.map(function(c){return '<span class="chip">'+esc(c.l)+' <button class="d" data-rmv="'+c.k+'" style="padding:0 6px">×</button></span>'}).join("")+'</div>'
+   +'<div style="display:flex;gap:6px;margin-top:8px"><input id="nv" placeholder="Ej.: Densidad" style="flex:1"><button data-addv="1">Agregar</button></div>'
+   +'<div class="note">Cada reactor tiene variables independientes para sus muestras y para la mezcladora; el lote y el producto no cambian. Al desactivar una, se oculta pero se conservan sus datos. Los cambios se aplican al tocar Guardar.</div>'
+   +'<div class="sub2">Respaldo de datos (guardado en este dispositivo)</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-bk="1">Descargar respaldo</button><button data-rs="1">Restaurar respaldo</button></div><input type="file" id="imp" accept=".json,application/json" hidden>'+'<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button data-close="1">Cancelar</button><button class="p" data-savecfg="1">Guardar</button></div>';
+  $("md").innerHTML=h;dcb=null;
+}
+/* ---------- eventos ---------- */
+function csvq(v){v=String(v==null?"":v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvBlock(t,cl,rows){var o=[t,cl.map(function(c){return csvq(c[1])}).join(";")];rows.forEach(function(r){o.push(cl.map(function(c){return csvq(r[c[0]])}).join(";"))});o.push("");return o}
+function saveCsv(lines,fn){dl(fn.replace(/[^\w-]+/g,"_")+".csv","text/csv;charset=utf-8","\ufeff"+lines.join("\n"))}
+document.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var f=ev.target,s=f.getAttribute("data-s"),key=s==="lab"?LP:R,o={r:key,s:s};
+  cols(s,key).forEach(function(c){if(c[0][0]!=="_")o[c[0]]=f.elements[c[0]].value});
+  var has=s==="mez"?cols(s,key).some(function(c){return c[0][0]!=="_"&&["fecha","op","est","obs"].indexOf(c[0])<0&&o[c[0]]}):(o.lote||o.producto);
+  if(!has){dlg("Falta información","<p>"+(s==="mez"?"Ingresá al menos el solvente, los sólidos o la viscosidad.":"Ingresá al menos el lote"+(s==="lab"?"":" o el producto")+".")+"</p>");return}
+  if(s==="mez"&&o.est==="Pendiente"){var sp0=spec(lastProd(key)),vv=["sol","visc","acid"].map(function(k){return chk(k,o[k],sp0)}).filter(Boolean);if(vv.length)o.est=vv.indexOf("bad")>-1?"Reajustar":"Aprobado"}
+  o.id=edit[s]?edit[s].id:("e"+uid());edit[s]=null;
+  put("e",o).then(function(){render()});
+});
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("button");if(!t)return;var d;
+  if(t.hasAttribute("data-lclr")){Object.keys(lab.vals).forEach(function(k){if(k.indexOf(LP+"|")===0)delete lab.vals[k]});lab.off=[false,false,false];saveLab();labView();return}
+  if(t.hasAttribute("data-adds")){cfgD.specs.push({n:""});cfgHtml();return}
+  if((d=t.getAttribute("data-rms"))){cfgD.specs.splice(+d,1);cfgHtml();return}
+  if(t.hasAttribute("data-bk")){dl("respaldo_reactores_"+nowLocal().slice(0,10)+".json","application/json",JSON.stringify({v:1,cfg:cfg,e:D.e,t:D.t}));return}
+  if(t.hasAttribute("data-rs")){$("imp").click();return}
+  if(t.hasAttribute("data-usec")){var f0=document.querySelector('form[data-s="mez"]'),v0=$("cr").dataset.v;if(f0){if(f0.elements.solv&&v0)f0.elements.solv.value=v0;if(f0.elements.soli)f0.elements.soli.value=$("cs").value}return}
+  if(t.hasAttribute("data-lp")){LP=t.getAttribute("data-lp");edit={};labView();return}
+  if((d=t.getAttribute("data-r"))){R=(d==="lab"||d==="hist")?d:+d;edit={};render();return}
+  if(t.hasAttribute("data-cfg")){cfgD=norm(cfg);cfgHtml();$("ov").classList.add("on");return}
+  if(t.hasAttribute("data-savecfg")){cfg=norm(cfgD);saveCfg();closeD();return}
+  if(t.hasAttribute("data-close")){closeD();return}
+  if(t.hasAttribute("data-ok")){var v={};document.querySelectorAll("#md [name]").forEach(function(e){v[e.name]=e.value});if(dcb&&dcb(v)===false)return;closeD();return}
+  if(t.hasAttribute("data-fin")){finish();return}
+  if((d=t.getAttribute("data-ed"))){var x=D.e.find(function(z){return z.id===d});if(x){edit[x.s]=x;render()}return}
+  if((d=t.getAttribute("data-del"))){dlg("Borrar registro","<p>¿Borrar este registro?</p>","Borrar",function(){del("e",d)});return}
+  if((d=t.getAttribute("data-cancel"))){edit[d]=null;render();return}
+  if((d=t.getAttribute("data-an"))){lab.off[+d]=!lab.off[+d];saveLab();calcLab();return}
+  if(t.hasAttribute("data-newp")){dlg("Nuevo producto",'<label>Nombre del producto<input name="n"></label>',"Crear",function(v){if(!v.n.trim())return false;var id="p"+uid();cfg.prods.push({id:id,n:v.n.trim()});LP=id;saveCfg()});return}
+  if(t.hasAttribute("data-delp")){var pid=LP;dlg("Eliminar producto","<p>Se elimina la solapa y todos sus registros.</p>","Eliminar",function(){cfg.prods=cfg.prods.filter(function(p){return p.id!==pid});D.e.filter(function(x){return x.r===pid}).forEach(function(x){del("e",x.id)});LP="";saveCfg()});return}
+  if(t.hasAttribute("data-use")){var f=document.querySelector('form[data-s="lab"]');if(f){if(f.elements.sol&&lab.avg!=null)f.elements.sol.value=lab.avg.toFixed(2);if(f.elements.acid&&lab.res!=null)f.elements.acid.value=lab.res.toFixed(2)}return}
+  if(t.hasAttribute("data-addv")){var l=$("nv").value.trim();if(l){cfgD.custom.push({k:"x"+uid(),l:l});cfgHtml()}return}
+  if((d=t.getAttribute("data-rmv"))){cfgD.custom=cfgD.custom.filter(function(c){return c.k!==d});cfgHtml();return}
+  if((d=t.getAttribute("data-open"))){open[d]=!open[d];histList();return}
+  if((d=t.getAttribute("data-tdel"))){dlg("Borrar del historial","<p>Se borra este producto terminado y todos sus datos.</p>","Borrar",function(){del("t",d)});return}
+  if((d=t.getAttribute("data-tcsv"))){var a=D.t.find(function(z){return z.id===d});if(a){var L=[];B.forEach(function(s){L=L.concat(csvBlock(TIT[s]+" - "+a.nombre+" - "+a.reactor+" - Lote "+a.lote,a.cols[s]||[],a.entries.filter(function(x){return x.s===s}).sort(function(p,q){return (p.fecha||"")<(q.fecha||"")?-1:1})))});saveCsv(L,a.nombre+"_"+(a.lote||"historial"))}return}
+});
+document.addEventListener("input",function(ev){
+  var el=ev.target;
+  if(el.hasAttribute("data-c")){calcC();return}
+  if(el.id==="hq"){histList();return}
+  if(el.hasAttribute("data-l")){if(el.id==="fac"){var v=parseFloat(el.value);cfg.factor=isNaN(v)?0:v}else{lab.vals[LP+"|"+el.id]=el.value;saveLab()}calcLab()}
+});
+document.addEventListener("change",function(ev){
+  var el=ev.target,d;
+  if(el.id==="imp"){var fl=el.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);if(!Array.isArray(j.e)||!Array.isArray(j.t))throw 0;D.e=j.e;D.t=j.t;saveL("e");saveL("t");cfg=norm(j.cfg);saveCfg();closeD();status("Respaldo restaurado")}catch(x){dlg("Error","<p>El archivo no es un respaldo válido.</p>")}};rd.readAsText(fl);return}
+  if((d=el.getAttribute("data-sn"))){cfgD.specs[+d].n=el.value.trim();return}
+  if((d=el.getAttribute("data-sp"))){var z=d.split("|");cfgD.specs[+z[0]][z[1]]=el.value;return}
+  if((d=el.getAttribute("data-mzc"))){cfgD.nomz[d]=!el.checked;return}
+  if(el.hasAttribute("data-mz")){cfg.nomz[R]=!el.checked;saveCfg();return}
+  if(el.id==="fac"){saveCfg();return}
+  if(el.hasAttribute("data-cn")){cfgD.n=Math.min(12,Math.max(1,parseInt(el.value)||1));cfgHtml();return}
+  if((d=el.getAttribute("data-nm"))){cfgD.names[+d-1]=el.value.trim();return}
+  if((d=el.getAttribute("data-pn"))){var p=cfgD.prods.find(function(x){return x.id===d});if(p&&el.value.trim())p.n=el.value.trim();return}
+  if((d=el.getAttribute("data-v"))){var o=el.getAttribute("data-o"),a=offOf(o,cfgD).slice(),i=a.indexOf(d);if(el.checked&&i>-1)a.splice(i,1);if(!el.checked&&i<0)a.push(d);cfgD.rv[o]=a;return}
+});
+$("q").addEventListener("input",render);
+$("csv").addEventListener("click",function(){
+  var L=[];B.forEach(function(s){L=L.concat(csvBlock(TIT[s]+" - "+nm(R),cols(s,R),rowsFor(s,R,1)))});saveCsv(L,nm(R)+"_muestras");
+});
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
+loadLocal();render();status("Datos guardados en este dispositivo");
+(window.claude?claude.use("db"):Promise.resolve(null)).then(function(db){
+  if(!db)return;
+  var tm=setTimeout(function(){status("Datos guardados en este dispositivo")},10000);
+  var cd=db.doc("config/main");
+  cd.onSnapshot(function(s){
+    if(!cdoc){cdoc=cd;if(!s.exists){cd.set(cfg).catch(fail);return}}
+    if(s.exists){var c=s.data();if((c.ts||0)>=(cfg.ts||0)){cfg=norm(c);if(typeof R==="number"&&R>cfg.n)R=1;var a=document.activeElement;if(!a||a.tagName==="BODY")render();else tabs()}}
+  },function(){});
+  [["e","entradas"],["t","terminados"]].forEach(function(p){
+    var k=p[0],c=db.collection(p[1]);
+    c.onSnapshot(function(snap){
+      clearTimeout(tm);
+      if(!refs[k]){var loc=D[k].slice();refs[k]=c;if(snap.empty&&loc.length)loc.forEach(function(o){c.doc(o.id).set(o).catch(fail)})}
+      D[k]=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+      status("Datos compartidos y guardados");
+      var a=document.activeElement;if(!a||a.tagName==="BODY"||a.id==="q")render();
+    },function(){status("Datos guardados en este dispositivo")});
+  });
+}).catch(function(){});
+</script></body></html>
